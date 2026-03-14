@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peblo Quiz Engine - Tester</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f9fafb;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.25rem;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+        }
+
+        input[type="text"], 
+        input[type="file"],
+        input[type="number"] {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:disabled {
+            background-color: var(--text-light);
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: var(--bg);
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+            display: none;
+        }
+
+        .question-block {
+            border: 1px solid var(--border);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .options-list li {
+            margin-bottom: 0.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #e0e7ff;
+            color: var(--primary);
+            margin-left: 0.5rem;
+        }
+
+        .loader {
+            display: none;
+            margin-left: 10px;
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Peblo Quiz Engine Tester</h1>
+
+        <!-- Configuration -->
+        <div class="card">
+            <h2>⚙️ Setup</h2>
+            <div class="form-group">
+                <label for="studentId">Student ID:</label>
+                <input type="text" id="studentId" value="student_test_1" placeholder="Enter a test student ID">
+            </div>
+        </div>
+
+        <!-- Step 1: Ingest -->
+        <div class="card">
+            <h2>Step 1: Ingest Document</h2>
+            <form id="ingestForm">
+                <div class="form-group">
+                    <label for="pdfFile">Upload PDF:</label>
+                    <input type="file" id="pdfFile" accept="application/pdf" required>
+                </div>
+                <div class="form-group">
+                    <label for="subject">Subject:</label>
+                    <input type="text" id="subject" value="Science" required>
+                </div>
+                <div class="form-group">
+                    <label for="grade">Grade:</label>
+                    <input type="text" id="grade" value="10th" required>
+                </div>
+                <button type="submit">Upload & Process <span id="ingestLoader" class="loader">Processing...</span></button>
+            </form>
+            <div id="ingestResult" class="result"></div>
+        </div>
+
+        <!-- Step 2: Generate -->
+        <div class="card">
+            <h2>Step 2: Generate Questions</h2>
+            <form id="generateForm">
+                <div class="form-group">
+                    <label for="sourceId">Source ID (From Step 1):</label>
+                    <input type="number" id="sourceId" required>
+                </div>
+                <!-- <div class="form-group">
+                    <label for="qPerChunk">Questions per Chunk:</label>
+                    <input type="number" id="qPerChunk" value="3" min="1" max="10">
+                </div> -->
+                <button type="submit">Generate via LLM <span id="generateLoader" class="loader">Generating...</span></button>
+            </form>
+            <div id="generateResult" class="result"></div>
+        </div>
+
+        <!-- Step 3: Take Quiz -->
+        <div class="card">
+            <h2>Step 3: Take Adaptive Quiz</h2>
+            <div class="form-group">
+                <label for="quizLimit">How many questions to fetch?</label>
+                <input type="number" id="quizLimit" value="5" min="1" max="20">
+            </div>
+            <button id="fetchQuizBtn">Fetch Quiz</button>
+            <div id="quizContainer" style="margin-top: 1rem;"></div>
+        </div>
+
+        <!-- Step 4: Progress -->
+        <div class="card">
+            <h2>Step 4: View Progress</h2>
+            <button id="fetchProgressBtn">Check My Progress</button>
+            <div id="progressResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000';
+
+        function showResult(elementId, data) {
+            const el = document.getElementById(elementId);
+            el.style.display = 'block';
+            el.textContent = typeof data === 'object' ? JSON.stringify(data, null, 2) : data;
+        }
+
+        function toggleLoader(id, show) {
+            const loader = document.getElementById(id);
+            const btn = loader.parentElement;
+            loader.style.display = show ? 'inline' : 'none';
+            btn.disabled = show;
+        }
+
+        // 1. Ingest
+        document.getElementById('ingestForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            toggleLoader('ingestLoader', true);
+            
+            const fileInput = document.getElementById('pdfFile');
+            const subject = document.getElementById('subject').value;
+            const grade = document.getElementById('grade').value;
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('subject', subject);
+            formData.append('grade', grade);
+
+            try {
+                const res = await fetch(`${API_BASE}/ingest`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                showResult('ingestResult', data);
+                
+                // Auto-fill source ID for next step
+                if (data.source_id) {
+                    document.getElementById('sourceId').value = data.source_id;
+                }
+            } catch (err) {
+                showResult('ingestResult', `Error: ${err.message}`);
+            } finally {
+                toggleLoader('ingestLoader', false);
+            }
+        });
+
+        // 2. Generate
+        document.getElementById('generateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            toggleLoader('generateLoader', true);
+            
+            const sourceId = document.getElementById('sourceId').value;
+            // Provide a fixed amount for testing to avoid huge LLM bills, but higher than 1
+            const qPerChunk = 3; 
+
+            try {
+                const res = await fetch(`${API_BASE}/quiz/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        source_id: parseInt(sourceId),
+                        questions_per_chunk: qPerChunk
+                    })
+                });
+                const data = await res.json();
+                showResult('generateResult', data);
+            } catch (err) {
+                showResult('generateResult', `Error: ${err.message}`);
+            } finally {
+                toggleLoader('generateLoader', false);
+            }
+        });
+
+        // 3. Fetch Quiz
+        document.getElementById('fetchQuizBtn').addEventListener('click', async () => {
+            const studentId = document.getElementById('studentId').value;
+            const limit = document.getElementById('quizLimit').value || 5;
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '<p>Loading...</p>';
+
+            try {
+                const res = await fetch(`${API_BASE}/quiz?student_id=${studentId}&limit=${limit}`);
+                const questions = await res.json();
+                
+                if (questions.length === 0) {
+                    container.innerHTML = '<p>No questions found. Generate some first!</p>';
+                    return;
+                }
+
+                container.innerHTML = '';
+                questions.forEach((q, idx) => {
+                    const block = document.createElement('div');
+                    block.className = 'question-block';
+                    
+                    let optionsHtml = '';
+                    if (q.question_type === 'MCQ' || q.question_type === 'TrueFalse') {
+                        optionsHtml = `<ul class="options-list">`;
+                        (q.options || []).forEach(opt => {
+                            optionsHtml += `
+                                <li>
+                                    <label>
+                                        <input type="radio" name="q_${q.id}" value="${opt}">
+                                        ${opt}
+                                    </label>
+                                </li>
+                            `;
+                        });
+                        optionsHtml += `</ul>`;
+                    } else if (q.question_type === 'FillBlank') {
+                        optionsHtml = `<input type="text" id="fb_${q.id}" placeholder="Type your answer...">`;
+                    }
+
+                    block.innerHTML = `
+                        <p><strong>Q${idx + 1}:</strong> ${q.question_text} <span class="badge">${q.difficulty}</span></p>
+                        ${optionsHtml}
+                        <button onclick="submitAnswer(${q.id}, '${q.question_type}')" style="margin-top: 10px;">Submit Answer</button>
+                        <div id="res_${q.id}" class="result"></div>
+                    `;
+                    container.appendChild(block);
+                });
+            } catch (err) {
+                container.innerHTML = `<p style="color: red;">Error: ${err.message}</p>`;
+            }
+        });
+
+        // Submit Single Answer
+        window.submitAnswer = async function(questionId, type) {
+            const studentId = document.getElementById('studentId').value;
+            let answer = '';
+
+            if (type === 'MCQ' || type === 'TrueFalse') {
+                const selected = document.querySelector(`input[name="q_${questionId}"]:checked`);
+                if (!selected) {
+                    alert('Please select an option');
+                    return;
+                }
+                answer = selected.value;
+            } else if (type === 'FillBlank') {
+                const input = document.getElementById(`fb_${questionId}`);
+                if (!input.value.trim()) {
+                    alert('Please type an answer');
+                    return;
+                }
+                answer = input.value.trim();
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/answers/submit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        student_id: studentId,
+                        question_id: questionId,
+                        selected_answer: answer
+                    })
+                });
+                const data = await res.json();
+                
+                const resDiv = document.getElementById(`res_${questionId}`);
+                resDiv.style.display = 'block';
+                if (data.is_correct) {
+                    resDiv.style.backgroundColor = '#d1fae5';
+                    resDiv.style.color = '#065f46';
+                    resDiv.innerHTML = `✅ Correct! <br><small>${data.explanation}</small>`;
+                } else {
+                    resDiv.style.backgroundColor = '#fee2e2';
+                    resDiv.style.color = '#991b1b';
+                    resDiv.innerHTML = `❌ Incorrect. <br>The correct answer is: <strong>${data.correct_answer}</strong><br><small>${data.explanation}</small>`;
+                }
+            } catch (err) {
+                alert(`Error submitting: ${err.message}`);
+            }
+        };
+
+        // 4. Check Progress
+        document.getElementById('fetchProgressBtn').addEventListener('click', async () => {
+            const studentId = document.getElementById('studentId').value;
+            try {
+                const res = await fetch(`${API_BASE}/answers/progress/${studentId}`);
+                const data = await res.json();
+                showResult('progressResult', data);
+            } catch (err) {
+                showResult('progressResult', `Error: ${err.message}`);
+            }
+        });
+    </script>
+</body>
+</html>

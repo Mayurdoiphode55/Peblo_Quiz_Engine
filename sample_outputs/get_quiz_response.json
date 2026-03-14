@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "question_text": "What is the capital of France?",
+    "question_type": "MCQ",
+    "options": [
+      "London",
+      "Berlin",
+      "Paris",
+      "Madrid"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": 2,
+    "question_text": "What is the capital of France?",
+    "question_type": "MCQ",
+    "options": [
+      "London",
+      "Berlin",
+      "Paris",
+      "Madrid"
+    ],
+    "difficulty": "easy"
+  }
+]

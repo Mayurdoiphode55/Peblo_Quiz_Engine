@@ -1,0 +1,29 @@
+{
+  "total_questions": 2,
+  "sample_questions": [
+    {
+      "question": "What is the capital of France?",
+      "type": "MCQ",
+      "options": [
+        "London",
+        "Berlin",
+        "Paris",
+        "Madrid"
+      ],
+      "answer": "Paris",
+      "difficulty": "easy"
+    },
+    {
+      "question": "What is the capital of France?",
+      "type": "MCQ",
+      "options": [
+        "London",
+        "Berlin",
+        "Paris",
+        "Madrid"
+      ],
+      "answer": "Paris",
+      "difficulty": "easy"
+    }
+  ]
+}
